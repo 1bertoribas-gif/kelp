@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#04131c" />
-  <title>Kelp: Tubarão vs Polvo — Multiplayer</title>
+  <title>Kelp: Tubarão vs Polvo — Edição de Colecionador</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
@@ -15,6 +18,9 @@
       --bio-cyan: #22d3ee;
       --shark-red: #f43f5e;
       --amber-search: #f59e0b;
+      --brass-bright: #e7c667;
+      --brass-mid: #b88b32;
+      --brass-dark: #6b4d16;
     }
 
     html, body {
@@ -25,7 +31,7 @@
       overflow: hidden;
       background-color: var(--abyss-deep);
       color: #e6f6f8;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       touch-action: manipulation;
       overscroll-behavior: none;
       user-select: none;
@@ -33,35 +39,56 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
     input, textarea {
       user-select: text;
       -webkit-user-select: text;
     }
 
-    /* Fundo animado da floresta de kelp */
+    /* Fundo animado da mesa náutica e floresta de kelp */
     .ocean-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       pointer-events: none;
       background:
-        radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.16) 0%, transparent 55%),
-        radial-gradient(circle at 15% 85%, rgba(34, 211, 238, 0.10) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(244, 63, 94, 0.08) 0%, transparent 45%),
-        linear-gradient(180deg, #04131c 0%, #071e2b 55%, #030e15 100%);
+        radial-gradient(ellipse 75% 45% at 50% -5%, rgba(45, 212, 191, 0.22) 0%, transparent 65%),
+        radial-gradient(circle at 18% 82%, rgba(34, 211, 238, 0.12) 0%, transparent 48%),
+        radial-gradient(circle at 84% 78%, rgba(244, 63, 94, 0.10) 0%, transparent 48%),
+        radial-gradient(circle at 50% 50%, transparent 42%, rgba(2, 7, 12, 0.85) 100%),
+        linear-gradient(180deg, #04131c 0%, #07202e 52%, #020b12 100%);
       overflow: hidden;
+    }
+
+    .ocean-caustics {
+      position: absolute;
+      inset: -10% 0 auto 0;
+      height: 55vh;
+      background:
+        conic-gradient(from 165deg at 50% 0%, transparent 0deg, rgba(45, 212, 191, 0.09) 14deg, transparent 28deg, rgba(34, 211, 238, 0.07) 42deg, transparent 56deg);
+      filter: blur(18px);
+      opacity: 0.85;
     }
 
     .kelp-frond {
       position: absolute;
-      bottom: -20px;
-      width: 44px;
-      height: 62vh;
+      bottom: -24px;
+      width: 46px;
+      height: 64vh;
       border-radius: 50% 50% 0 0;
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.14) 0%, rgba(13, 148, 136, 0.03) 80%, transparent 100%);
-      filter: blur(2px);
+      background: linear-gradient(180deg, rgba(20, 184, 166, 0.17) 0%, rgba(13, 148, 136, 0.05) 75%, transparent 100%);
+      filter: blur(1.5px);
       transform-origin: bottom center;
       animation: kelpSway 9s ease-in-out infinite;
+    }
+
+    .kelp-frond-deep {
+      opacity: 0.55;
+      background: linear-gradient(180deg, rgba(14, 116, 144, 0.22) 0%, rgba(6, 78, 59, 0.04) 80%, transparent 100%);
+      filter: blur(3px);
     }
 
     @keyframes kelpSway {
@@ -69,9 +96,72 @@
       50% { transform: skewX(5deg) scaleY(1.04); }
     }
 
-    /* Cartas e Blocos 3D estilo Mahjong */
+    /* Moldura física de colecionador (latão envelhecido + ardósia rebaixada) */
+    .collector-board-frame {
+      position: relative;
+      padding: 8px;
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, rgba(231, 198, 103, 0.28) 0%, rgba(107, 77, 22, 0.35) 50%, rgba(231, 198, 103, 0.22) 100%),
+        linear-gradient(180deg, #0b2230 0%, #05131c 100%);
+      border: 1.5px solid rgba(231, 198, 103, 0.52);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.72),
+        0 0 28px rgba(20, 184, 166, 0.14),
+        inset 0 1px 0 rgba(255, 240, 190, 0.35),
+        inset 0 0 18px rgba(0, 0, 0, 0.78);
+    }
+
+    .collector-board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      padding: 5px;
+      border-radius: 16px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(15, 58, 72, 0.55) 0%, rgba(4, 18, 27, 0.96) 100%);
+      border: 1px solid rgba(184, 139, 50, 0.38);
+      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .board-rivet {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #fff2c2 0%, #c89d3c 55%, #5c3f0f 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    /* Zonas do tabuleiro com textura distinta por terreno */
+    .zone-rocky {
+      background:
+        radial-gradient(circle at 22% 22%, rgba(148, 163, 184, 0.14) 0%, transparent 55%),
+        radial-gradient(circle at 78% 78%, rgba(51, 65, 85, 0.35) 0%, transparent 60%),
+        linear-gradient(155deg, #101b26 0%, #09121b 100%);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    .zone-kelp {
+      background:
+        radial-gradient(circle at 25% 20%, rgba(16, 185, 129, 0.16) 0%, transparent 60%),
+        radial-gradient(circle at 80% 80%, rgba(6, 95, 70, 0.28) 0%, transparent 60%),
+        linear-gradient(155deg, #082628 0%, #04171a 100%);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.72);
+    }
+
+    .zone-exposed {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.22) 0%, rgba(20, 184, 166, 0.10) 55%, transparent 100%),
+        linear-gradient(155deg, #0d3342 0%, #061d29 100%);
+      box-shadow: inset 0 2px 12px rgba(34, 211, 238, 0.18), inset 0 3px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Cartas e Blocos 3D estilo Mahjong (espessura física + brilho laqueado) */
     .tile-perspective {
-      perspective: 750px;
+      perspective: 820px;
     }
 
     .tile-inner {
@@ -79,7 +169,7 @@
       width: 100%;
       height: 100%;
       transform-style: preserve-3d;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .tile-inner.is-flipped {
@@ -91,15 +181,44 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 14px;
+      border-radius: 12px;
+      overflow: hidden;
     }
 
     .tile-face-back {
       transform: rotateY(0deg);
+      box-shadow:
+        0 4px 0 #07222c,
+        0 6px 10px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(167, 243, 208, 0.28),
+        inset 0 0 0 1.5px rgba(212, 175, 55, 0.32);
     }
 
     .tile-face-front {
       transform: rotateY(180deg);
+      box-shadow:
+        0 4px 0 rgba(15, 23, 42, 0.9),
+        0 6px 12px rgba(0, 0, 0, 0.65),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.38),
+        inset 0 0 0 1.5px rgba(231, 198, 103, 0.45);
+    }
+
+    /* Cartas físicas de colecionador */
+    .collector-card {
+      position: relative;
+      box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.58),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 0 0 1px rgba(231, 198, 103, 0.28);
+    }
+
+    /* Dados D6 efeito resina translúcida */
+    .resin-die {
+      box-shadow:
+        0 4px 0 rgba(0, 0, 0, 0.48),
+        0 6px 12px rgba(0, 0, 0, 0.52),
+        inset 0 1.5px 2px rgba(255, 255, 255, 0.55),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.35);
     }
 
     /* Animações de feedback */
@@ -197,12 +316,27 @@
   </style>
 </head>
 <body class="relative flex flex-col">
-  <!-- Fundo oceânico bioluminescente -->
+  <!-- Fundo oceânico bioluminescente + mapa náutico gravado -->
   <div class="ocean-bg" aria-hidden="true">
-    <div class="kelp-frond" style="left: 4%; animation-delay: 0s; height: 68vh;"></div>
+    <div class="ocean-caustics"></div>
+    <svg class="absolute inset-0 w-full h-full opacity-[0.07]" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="brassRing" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e7c667" stop-opacity="0.6" />
+          <stop offset="100%" stop-color="#b88b32" stop-opacity="0.1" />
+        </radialGradient>
+      </defs>
+      <circle cx="200" cy="350" r="185" fill="none" stroke="url(#brassRing)" stroke-width="1.2" stroke-dasharray="4 6" />
+      <circle cx="200" cy="350" r="145" fill="none" stroke="#e7c667" stroke-width="0.9" />
+      <circle cx="200" cy="350" r="105" fill="none" stroke="#22d3ee" stroke-width="0.7" stroke-dasharray="2 5" />
+      <path d="M200 135 L208 332 L200 350 L192 332 Z M200 565 L208 368 L200 350 L192 368 Z M40 350 L182 342 L200 350 L182 358 Z M360 350 L218 342 L200 350 L218 358 Z" fill="#e7c667" opacity="0.45" />
+    </svg>
+    <div class="kelp-frond kelp-frond-deep" style="left: 1%; animation-delay: -3s; height: 76vh; width: 52px;"></div>
+    <div class="kelp-frond" style="left: 5%; animation-delay: 0s; height: 68vh;"></div>
     <div class="kelp-frond" style="left: 14%; animation-delay: -2.4s; height: 52vh; width: 32px;"></div>
     <div class="kelp-frond" style="right: 12%; animation-delay: -4.1s; height: 60vh; width: 38px;"></div>
     <div class="kelp-frond" style="right: 3%; animation-delay: -1.5s; height: 72vh;"></div>
+    <div class="kelp-frond kelp-frond-deep" style="right: 0%; animation-delay: -5.2s; height: 78vh; width: 50px;"></div>
   </div>
 
   <!-- Camada de Reações Flutuantes & Toast -->
@@ -232,18 +366,39 @@
     </header>
 
     <section class="flex-1 min-h-0 flex flex-col justify-center gap-3.5 my-2 thin-scroll no-scrollbar">
-      <!-- Logo & Título -->
+      <!-- Brasão & Título Edição de Colecionador -->
       <div class="text-center space-y-1.5">
-        <div class="inline-flex items-center justify-center gap-3 px-4 py-1.5 rounded-full bg-teal-950/70 border border-teal-400/30 shadow-inner">
-          <span class="text-2xl">🦈</span>
-          <span class="text-xs font-black tracking-widest text-teal-300 uppercase">VS</span>
-          <span class="text-2xl">🐙</span>
+        <div class="inline-flex items-center justify-center relative">
+          <svg class="w-24 h-24 drop-shadow-[0_6px_16px_rgba(0,0,0,0.7)]" viewBox="0 0 96 96" aria-hidden="true">
+            <defs>
+              <linearGradient id="crestBrass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7df94" />
+                <stop offset="50%" stop-color="#c69535" />
+                <stop offset="100%" stop-color="#785415" />
+              </linearGradient>
+              <radialGradient id="crestOcean" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#134e5e" />
+                <stop offset="100%" stop-color="#04151f" />
+              </radialGradient>
+            </defs>
+            <circle cx="48" cy="48" r="44" fill="url(#crestOcean)" stroke="url(#crestBrass)" stroke-width="3" />
+            <circle cx="48" cy="48" r="38" fill="none" stroke="#e7c667" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.7" />
+            <!-- Kelp central -->
+            <path d="M48 80 C45 64 53 52 47 36 C43 26 49 18 48 13 C52 20 55 28 51 38 C47 50 54 64 48 80 Z" fill="#14b8a6" stroke="#99f6e4" stroke-width="1" />
+            <!-- Silhueta Tubarão (Esquerda) -->
+            <path d="M16 48 C22 40 31 38 40 42 L36 33 L42 39 C44 43 44 48 39 51 L26 53 L19 59 L21 52 Z" fill="#fb7185" stroke="#fff1f2" stroke-width="1" />
+            <!-- Silhueta Polvo (Direita) -->
+            <circle cx="67" cy="41" r="8" fill="#34d399" stroke="#ecfdf5" stroke-width="1" />
+            <path d="M59 46 C56 54 61 60 64 56 M64 48 C63 57 67 62 69 56 M70 48 C71 57 76 60 76 54 M74 45 C79 51 82 55 78 58" fill="none" stroke="#34d399" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="64.5" cy="41" r="1.4" fill="#042f2e" />
+            <circle cx="69.5" cy="41" r="1.4" fill="#042f2e" />
+          </svg>
         </div>
-        <h1 class="text-3xl font-black tracking-tight bg-gradient-to-r from-cyan-200 via-teal-300 to-rose-300 bg-clip-text text-transparent">
+        <h1 class="font-display text-3xl font-black tracking-[0.14em] bg-gradient-to-r from-amber-200 via-teal-200 to-rose-300 bg-clip-text text-transparent drop-shadow">
           KELP
         </h1>
-        <p class="text-xs font-semibold tracking-wide text-teal-200/80 uppercase">
-          Tubarão vs Polvo • Multiplayer P2P
+        <p class="text-[11px] font-bold tracking-[0.16em] text-amber-200/85 uppercase">
+          Tubarão vs Polvo • Edição de Colecionador
         </p>
       </div>
 
@@ -424,10 +579,18 @@
       Partida iniciada! O Polvo começa escondido na floresta.
     </div>
 
-    <!-- 3. TABULEIRO CENTRAL 3x3 (FLEXÍVEL, SEMPRE QUADRADO E SEM CORTES) -->
+    <!-- 3. TABULEIRO CENTRAL 3x3 (MOLDURA FÍSICA DE COLECIONADOR, SEMPRE QUADRADO) -->
     <div class="flex-1 min-h-0 flex items-center justify-center p-2 relative">
-      <div id="board-grid" class="w-full h-full max-w-[min(92vw,52dvh)] max-h-[min(92vw,52dvh)] aspect-square grid grid-cols-3 grid-rows-3 gap-2">
-        <!-- 9 zonas geradas via JS -->
+      <div class="collector-board-frame w-full h-full max-w-[min(92vw,52dvh)] max-h-[min(92vw,52dvh)] aspect-square">
+        <span class="board-rivet top-1.5 left-1.5"></span>
+        <span class="board-rivet top-1.5 right-1.5"></span>
+        <span class="board-rivet bottom-1.5 left-1.5"></span>
+        <span class="board-rivet bottom-1.5 right-1.5"></span>
+        <div class="collector-board-inner">
+          <div id="board-grid" class="w-full h-full grid grid-cols-3 grid-rows-3 gap-1.5">
+            <!-- 9 zonas geradas via JS -->
+          </div>
+        </div>
       </div>
     </div>
 
@@ -457,8 +620,14 @@
       </div>
 
       <!-- Tabuleiro Final Revelado -->
-      <div class="w-full max-w-[230px] aspect-square rounded-2xl bg-slate-900/90 border border-teal-500/30 p-2">
-        <div id="go-final-board" class="grid grid-cols-3 grid-rows-3 gap-1.5 w-full h-full"></div>
+      <div class="collector-board-frame w-full max-w-[238px] aspect-square">
+        <span class="board-rivet top-1 left-1"></span>
+        <span class="board-rivet top-1 right-1"></span>
+        <span class="board-rivet bottom-1 left-1"></span>
+        <span class="board-rivet bottom-1 right-1"></span>
+        <div class="collector-board-inner">
+          <div id="go-final-board" class="grid grid-cols-3 grid-rows-3 gap-1.5 w-full h-full"></div>
+        </div>
       </div>
 
       <!-- Estatísticas -->
@@ -771,9 +940,9 @@
     }
 
     function dieColorBadge(color) {
-      if (color === 'blue') return { bg: 'bg-sky-500', text: 'text-white', border: 'border-sky-300', label: 'Azul (Corrente)' };
-      if (color === 'yellow') return { bg: 'bg-amber-400', text: 'text-slate-950', border: 'border-amber-200', label: 'Amarelo (Busca)' };
-      return { bg: 'bg-rose-500', text: 'text-white', border: 'border-rose-300', label: 'Vermelho (Ataque)' };
+      if (color === 'blue') return { bg: 'resin-die bg-gradient-to-br from-sky-400 via-sky-500 to-blue-700', text: 'text-white', border: 'border-sky-200', label: 'Azul (Corrente)' };
+      if (color === 'yellow') return { bg: 'resin-die bg-gradient-to-br from-amber-300 via-amber-400 to-orange-500', text: 'text-slate-950', border: 'border-amber-100', label: 'Amarelo (Busca)' };
+      return { bg: 'resin-die bg-gradient-to-br from-rose-400 via-rose-500 to-red-700', text: 'text-white', border: 'border-rose-200', label: 'Vermelho (Ataque)' };
     }
 
     function renderDiePipsHTML(value) {
@@ -793,6 +962,187 @@
       html += '</div>';
       return html;
     }
+
+    // ==================== ILUSTRAÇÕES SVG COLECIONADOR (CAMADAS & CONTRASTE) ====================
+    const SVG_ART = {
+      pieces: {
+        back: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow">
+          <defs>
+            <linearGradient id="pBackBrass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f6e095"/><stop offset="50%" stop-color="#c39234"/><stop offset="100%" stop-color="#704f14"/>
+            </linearGradient>
+            <radialGradient id="pBackJade" cx="50%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="#135e63"/><stop offset="100%" stop-color="#041c24"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="26" fill="url(#pBackJade)" stroke="url(#pBackBrass)" stroke-width="2.2"/>
+          <circle cx="32" cy="32" r="21" fill="none" stroke="#e7c667" stroke-width="0.8" stroke-dasharray="2.5 2.5" opacity="0.65"/>
+          <path d="M32 10 L34 16 L32 18 L30 16 Z M32 54 L34 48 L32 46 L30 48 Z M10 32 L16 30 L18 32 L16 34 Z M54 32 L48 30 L46 32 L48 34 Z" fill="#e7c667" opacity="0.85"/>
+          <path d="M32 47 C27 38 37 31 31 21 C28 17 32 13 33 13 C35 16 36 22 33 27 C30 33 36 39 32 47 Z" fill="#2dd4bf" stroke="#99f6e4" stroke-width="0.9"/>
+          <path d="M24 44 C21 37 26 32 23 25 C25 28 27 33 25 38 C24 41 27 43 24 44 Z" fill="#14b8a6" opacity="0.85"/>
+          <path d="M40 44 C43 37 38 32 41 25 C39 28 37 33 39 38 C40 41 37 43 40 44 Z" fill="#14b8a6" opacity="0.85"/>
+        </svg>`,
+
+        octopus: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_3px_5px_rgba(0,0,0,0.6)]">
+          <defs>
+            <radialGradient id="pOctoHead" cx="42%" cy="32%" r="60%">
+              <stop offset="0%" stop-color="#6ee7b7"/><stop offset="55%" stop-color="#10b981"/><stop offset="100%" stop-color="#064e3b"/>
+            </radialGradient>
+            <linearGradient id="pOctoRing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="27" fill="#052e26" stroke="url(#pOctoRing)" stroke-width="2"/>
+          <!-- Tentáculos traseiros -->
+          <path d="M20 38 C12 41 11 49 16 51 C19 52 21 48 23 44 M44 38 C52 41 53 49 48 51 C45 52 43 48 41 44" fill="none" stroke="#047857" stroke-width="4.2" stroke-linecap="round"/>
+          <!-- Manto -->
+          <path d="M20 26 C20 13 44 13 44 26 C44 34 39 39 32 39 C25 39 20 34 20 26 Z" fill="url(#pOctoHead)" stroke="#ecfdf5" stroke-width="1.3"/>
+          <ellipse cx="28" cy="19" rx="4.5" ry="2.2" transform="rotate(-20 28 19)" fill="#d1fae5" opacity="0.55"/>
+          <!-- Tentáculos frontais com ventosas -->
+          <path d="M24 37 C21 44 17 53 22 55 C25 56 27 50 28 43 M30 39 C29 48 29 56 32 56 C35 56 35 48 34 39 M40 37 C43 44 47 53 42 55 C39 56 37 50 36 43" fill="none" stroke="#34d399" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="21" cy="52" r="1.2" fill="#fde68a"/><circle cx="32" cy="53" r="1.2" fill="#fde68a"/><circle cx="43" cy="52" r="1.2" fill="#fde68a"/>
+          <!-- Olhos dourados -->
+          <ellipse cx="26.5" cy="28" rx="3" ry="3.4" fill="#fef08a" stroke="#022c22" stroke-width="1"/>
+          <ellipse cx="37.5" cy="28" rx="3" ry="3.4" fill="#fef08a" stroke="#022c22" stroke-width="1"/>
+          <rect x="25.5" y="27.2" width="2" height="1.4" rx="0.6" fill="#022c22"/>
+          <rect x="36.5" y="27.2" width="2" height="1.4" rx="0.6" fill="#022c22"/>
+        </svg>`,
+
+        trap: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_3px_5px_rgba(0,0,0,0.65)]">
+          <defs>
+            <radialGradient id="pTrapBg" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#130724"/>
+            </radialGradient>
+            <linearGradient id="pTrapSpike" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f0abfc"/><stop offset="100%" stop-color="#7e22ce"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="27" fill="url(#pTrapBg)" stroke="#c084fc" stroke-width="2"/>
+          <circle cx="32" cy="32" r="21" fill="none" stroke="#a855f7" stroke-width="0.9" stroke-dasharray="3 3" opacity="0.6"/>
+          <!-- Espinhos de ouriço abissal -->
+          <path d="M32 7 L35 20 L46 11 L40 23 L56 22 L43 30 L57 36 L43 37 L51 50 L38 43 L40 57 L32 45 L24 57 L26 43 L13 50 L21 37 L7 36 L21 30 L8 22 L24 23 L18 11 L29 20 Z" fill="url(#pTrapSpike)" stroke="#faf5ff" stroke-width="1"/>
+          <!-- Núcleo de perigo -->
+          <circle cx="32" cy="32" r="9.5" fill="#1e1b4b" stroke="#f43f5e" stroke-width="1.8"/>
+          <circle cx="32" cy="32" r="4.5" fill="#fb7185"/>
+          <circle cx="30.5" cy="30.5" r="1.5" fill="#fff1f2"/>
+        </svg>`,
+
+        food: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_3px_5px_rgba(0,0,0,0.6)]">
+          <defs>
+            <radialGradient id="pFoodBg" cx="50%" cy="40%" r="58%">
+              <stop offset="0%" stop-color="#78350f"/><stop offset="100%" stop-color="#271204"/>
+            </radialGradient>
+            <linearGradient id="pFoodBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fdba74"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#9a3412"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="27" fill="url(#pFoodBg)" stroke="#fbbf24" stroke-width="2"/>
+          <!-- Antenas -->
+          <path d="M27 21 C20 13 14 14 11 19 M37 21 C44 13 50 14 53 19" fill="none" stroke="#fed7aa" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- Garras -->
+          <path d="M23 26 C15 24 13 17 18 15 C21 14 23 19 20 21 M41 26 C49 24 51 17 46 15 C43 14 41 19 44 21" fill="none" stroke="#fb923c" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Carapaça segmentada -->
+          <ellipse cx="32" cy="29" rx="9" ry="10.5" fill="url(#pFoodBody)" stroke="#ffedd5" stroke-width="1.2"/>
+          <path d="M24 38 L40 38 L38 44 L26 44 Z M26 45 L38 45 L35 50 L29 50 Z" fill="#ea580c" stroke="#fed7aa" stroke-width="1"/>
+          <path d="M27 50 L22 55 L32 52 L42 55 L37 50 Z" fill="#fb923c" stroke="#ffedd5" stroke-width="1"/>
+          <circle cx="28.5" cy="22" r="1.7" fill="#1c1917"/><circle cx="35.5" cy="22" r="1.7" fill="#1c1917"/>
+          <ellipse cx="29" cy="27" rx="3" ry="1.5" transform="rotate(-25 29 27)" fill="#ffedd5" opacity="0.5"/>
+        </svg>`,
+
+        shell: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_3px_4px_rgba(0,0,0,0.55)]">
+          <defs>
+            <radialGradient id="pShellBg" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#334155"/><stop offset="100%" stop-color="#0f172a"/>
+            </radialGradient>
+            <linearGradient id="pShellPearl" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="27" fill="url(#pShellBg)" stroke="#94a3b8" stroke-width="1.8"/>
+          <!-- Concha Vieira estriada -->
+          <path d="M13 33 C13 19 23 13 32 13 C41 13 51 19 51 33 C51 42 43 47 38 47 L38 51 L26 51 L26 47 C21 47 13 42 13 33 Z" fill="url(#pShellPearl)" stroke="#f1f5f9" stroke-width="1.3"/>
+          <path d="M32 48 L32 14 M29 48 L22 17 M35 48 L42 17 M27 47 L15 26 M37 47 L49 26" stroke="#475569" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="32" cy="31" r="3.5" fill="#fef3c7" opacity="0.55"/>
+        </svg>`,
+
+        sharkToken: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-[0_4px_6px_rgba(0,0,0,0.85)]">
+          <defs>
+            <linearGradient id="sTokBrass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <radialGradient id="sTokBase" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f43f5e"/><stop offset="70%" stop-color="#9f1239"/><stop offset="100%" stop-color="#4c0519"/>
+            </radialGradient>
+          </defs>
+          <circle cx="32" cy="32" r="28" fill="url(#sTokBase)" stroke="url(#sTokBrass)" stroke-width="3.5"/>
+          <circle cx="32" cy="32" r="23" fill="none" stroke="#fda4af" stroke-width="0.9" opacity="0.65"/>
+          <!-- Tubarão em alto relevo -->
+          <path d="M12 36 C19 25 32 23 44 28 L37 14 L46 25 C51 28 54 32 54 35 C51 39 43 41 34 40 L25 46 L27 39 L16 42 L11 47 L14 39 Z" fill="#f8fafc" stroke="#1e293b" stroke-width="1.4" stroke-linejoin="round"/>
+          <!-- Listras de tubarão-pijama -->
+          <path d="M27 29 L29 36 M32 28 L34 36 M37 29 L38 35" stroke="#334155" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="46.5" cy="33" r="1.8" fill="#be123c"/>
+          <circle cx="47" cy="32.5" r="0.6" fill="#fff"/>
+        </svg>`
+      },
+
+      octoCards: {
+        swap: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="7" y="18" width="20" height="28" rx="4" fill="#0f766e" stroke="#99f6e4" stroke-width="2"/><rect x="37" y="18" width="20" height="28" rx="4" fill="#115e59" stroke="#e7c667" stroke-width="2"/><path d="M24 26 H40 M35 21 L41 26 L35 31 M40 38 H24 M29 33 L23 38 L29 43" fill="none" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        shuffle: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="24" fill="#083344" stroke="#22d3ee" stroke-width="1.8"/><path d="M18 24 C24 14 42 14 46 26 M46 26 L49 20 M46 26 L40 24 M46 40 C40 50 22 50 18 38 M18 38 L15 44 M18 38 L24 40" fill="none" stroke="#67e8f9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="5" fill="#e7c667"/></svg>`,
+        hide: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M10 32 C18 18 46 18 54 32 C46 46 18 46 10 32 Z" fill="#0f172a" stroke="#5eead4" stroke-width="2.2"/><circle cx="32" cy="32" r="8" fill="#14b8a6"/><path d="M14 50 L50 14" stroke="#f43f5e" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+        learn: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 16 C20 13 28 15 32 19 C36 15 44 13 52 16 V48 C44 45 36 47 32 51 C28 47 20 45 12 48 Z" fill="#0f766e" stroke="#e7c667" stroke-width="2.2" stroke-linejoin="round"/><path d="M32 19 V51" stroke="#fef08a" stroke-width="1.8"/><path d="M17 25 H27 M17 32 H27 M37 25 H47 M37 32 H47" stroke="#ccfbf1" stroke-width="2" stroke-linecap="round"/></svg>`,
+        eat: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="24" fill="#451a03" stroke="#fbbf24" stroke-width="2.2"/><path d="M22 25 C17 20 16 14 20 13 M42 25 C47 20 48 14 44 13" fill="none" stroke="#fdba74" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="32" cy="31" rx="9" ry="11" fill="#f97316" stroke="#ffedd5" stroke-width="1.6"/><path d="M26 42 L38 42 L34 50 L30 50 Z" fill="#ea580c" stroke="#fed7aa" stroke-width="1.2"/></svg>`,
+        camouflage: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M18 52 C14 38 24 28 18 14 C26 20 28 32 24 44 M33 54 C30 36 39 24 33 10 C41 18 42 32 37 48 M46 52 C44 38 51 28 47 16 C53 24 53 36 49 48" fill="none" stroke="#34d399" stroke-width="3.6" stroke-linecap="round"/><circle cx="32" cy="34" r="6" fill="#064e3b" stroke="#fde047" stroke-width="1.6"/></svg>`,
+        ink_jet: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 36 C12 22 26 14 38 20 C48 14 56 26 48 36 C54 46 40 54 30 48 C18 52 10 44 12 36 Z" fill="#312e81" stroke="#a5b4fc" stroke-width="2"/><path d="M16 32 H46 M38 24 L48 32 L38 40" fill="none" stroke="#67e8f9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        whirlpool: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="24" fill="#082f49" stroke="#38bdf8" stroke-width="1.8"/><path d="M32 32 C35 28 39 30 38 35 C37 42 26 43 23 36 C19 26 30 16 41 21 C53 26 51 46 37 50 C21 54 11 38 17 22" fill="none" stroke="#7dd3fc" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+        decoy: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="23" fill="#2e1065" stroke="#c084fc" stroke-width="2"/><path d="M32 13 L36 26 L49 20 L40 31 L52 38 L38 38 L42 51 L32 41 L22 51 L26 38 L12 38 L24 31 L15 20 L28 26 Z" fill="#a855f7" stroke="#f5d0fe" stroke-width="1.2"/><circle cx="32" cy="32" r="5" fill="#f43f5e"/></svg>`,
+        agile: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M14 48 C16 30 28 18 46 16 M40 12 L48 16 L42 23" fill="none" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 52 C26 38 38 30 52 30 M46 25 L54 30 L47 36" fill="none" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        brilliant: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="23" fill="#0f172a" stroke="#facc15" stroke-width="2"/><path d="M23 36 C18 32 19 22 26 20 C28 15 36 15 38 20 C45 22 46 32 41 36 C41 42 36 45 32 45 C28 45 23 42 23 36 Z" fill="#2dd4bf" stroke="#ecfeff" stroke-width="1.6"/><path d="M32 18 V45 M24 27 C28 28 29 31 26 34 M40 27 C36 28 35 31 38 34" fill="none" stroke="#042f2e" stroke-width="1.6" stroke-linecap="round"/></svg>`
+      },
+
+      sharkCards: {
+        red_frenzy: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect x="14" y="14" width="36" height="36" rx="8" fill="#e11d48" stroke="#fecdd3" stroke-width="2.2"/><circle cx="25" cy="25" r="3.2" fill="#fff"/><circle cx="39" cy="25" r="3.2" fill="#fff"/><circle cx="32" cy="32" r="3.2" fill="#fff"/><circle cx="25" cy="39" r="3.2" fill="#fff"/><circle cx="39" cy="39" r="3.2" fill="#fff"/></svg>`,
+        amber_eye: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M8 32 C18 16 46 16 56 32 C46 48 18 48 8 32 Z" fill="#451a03" stroke="#fbbf24" stroke-width="2.2"/><circle cx="32" cy="32" r="10" fill="#f59e0b"/><path d="M32 24 L34 32 L32 40 L30 32 Z" fill="#0f172a"/></svg>`,
+        twin_stream: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M10 24 C18 17 26 31 34 24 C42 17 48 28 54 22 M10 40 C18 33 26 47 34 40 C42 33 48 44 54 38" fill="none" stroke="#38bdf8" stroke-width="3.6" stroke-linecap="round"/></svg>`,
+        sonar_sweep: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="24" fill="#042f2e" stroke="#2dd4bf" stroke-width="1.8"/><circle cx="32" cy="32" r="16" fill="none" stroke="#22d3ee" stroke-width="1.3" opacity="0.7"/><circle cx="32" cy="32" r="8" fill="none" stroke="#22d3ee" stroke-width="1.3" opacity="0.7"/><path d="M32 32 L48 16" stroke="#fde047" stroke-width="2.6" stroke-linecap="round"/><circle cx="43" cy="21" r="3" fill="#fb7185"/></svg>`,
+        surge_swim: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 42 L26 24 L30 33 L42 16 L39 36 L52 38 L28 48 Z" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+        blood_reroll: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M48 24 A18 18 0 1 0 50 38" fill="none" stroke="#fb7185" stroke-width="3.6" stroke-linecap="round"/><path d="M49 15 L50 26 L39 24" fill="none" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="24" y="24" width="16" height="16" rx="3.5" fill="#fef2f2" stroke="#9f1239" stroke-width="1.8"/><circle cx="32" cy="32" r="2.2" fill="#9f1239"/></svg>`,
+        deep_charge: `<svg viewBox="0 0 64 64" class="w-full h-full"><polygon points="32,8 39,23 55,21 43,32 53,46 37,41 32,56 27,41 11,46 21,32 9,21 25,23" fill="#f43f5e" stroke="#fef08a" stroke-width="1.8"/></svg>`,
+        kelp_scan: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="28" cy="28" r="14" fill="#083344" stroke="#fbbf24" stroke-width="2.8"/><path d="M38 38 L52 52" stroke="#e7c667" stroke-width="4.5" stroke-linecap="round"/><circle cx="28" cy="28" r="5" fill="#38bdf8"/></svg>`,
+        tide_rush: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M12 44 C14 24 30 14 46 18 C39 20 38 26 44 29 C50 32 48 44 34 46 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/></svg>`,
+        apex_instinct: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M35 8 L16 35 H30 L26 56 L48 28 H34 Z" fill="#facc15" stroke="#fffbeb" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+        abyss_dive: `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="23" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/><path d="M32 14 L38 32 L32 50 L26 32 Z" fill="#f43f5e" stroke="#fff" stroke-width="1.2"/></svg>`,
+        predator_focus: `<svg viewBox="0 0 64 64" class="w-full h-full"><path d="M32 10 L37 27 L54 32 L37 37 L32 54 L27 37 L10 32 L27 27 Z" fill="#fde047" stroke="#ffffff" stroke-width="1.5"/></svg>`
+      },
+
+      confrontation: {
+        ambush: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow">
+          <defs>
+            <linearGradient id="cfAmb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#be123c"/></linearGradient>
+          </defs>
+          <circle cx="32" cy="32" r="26" fill="#4c0519" stroke="#e7c667" stroke-width="2"/>
+          <path d="M14 24 L20 18 L24 25 L29 17 L32 25 L35 17 L40 25 L44 18 L50 24" fill="#fff1f2" stroke="#9f1239" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M14 40 L20 46 L24 39 L29 47 L32 39 L35 47 L40 39 L44 46 L50 40" fill="#fff1f2" stroke="#9f1239" stroke-width="1.2" stroke-linejoin="round"/>
+          <path d="M32 10 L36 32 L32 54 L28 32 Z" fill="url(#cfAmb)" opacity="0.85"/>
+        </svg>`,
+        current: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow">
+          <circle cx="32" cy="32" r="26" fill="#082f49" stroke="#e7c667" stroke-width="2"/>
+          <path d="M14 28 C20 16 40 16 46 28 C40 24 26 24 20 32 C26 38 42 38 50 32 C44 46 22 48 14 36 Z" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.4"/>
+          <circle cx="32" cy="32" r="4" fill="#fef08a"/>
+        </svg>`,
+        ink: `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow">
+          <circle cx="32" cy="32" r="26" fill="#1e1b4b" stroke="#e7c667" stroke-width="2"/>
+          <path d="M15 35 C13 24 23 16 33 20 C42 15 51 23 48 33 C53 41 44 50 34 46 C24 51 15 44 15 35 Z" fill="#581c87" stroke="#d8b4fe" stroke-width="1.6"/>
+          <ellipse cx="26" cy="32" rx="3" ry="2.2" fill="#34d399"/><ellipse cx="38" cy="32" rx="3" ry="2.2" fill="#34d399"/>
+        </svg>`
+      },
+
+      growth: [
+        `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="25" fill="#082f49" stroke="#e7c667" stroke-width="2.2"/><circle cx="32" cy="32" r="15" fill="none" stroke="#38bdf8" stroke-width="2.2"/><circle cx="32" cy="32" r="6" fill="#f43f5e"/><path d="M32 10 V18 M32 46 V54 M10 32 H18 M46 32 H54" stroke="#e7c667" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+        `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="25" fill="#082f49" stroke="#e7c667" stroke-width="2.2"/><path d="M16 38 L28 22 L32 30 L48 18 L40 42 Z" fill="#22d3ee" stroke="#ecfeff" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+        `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="25" fill="#082f49" stroke="#e7c667" stroke-width="2.2"/><circle cx="32" cy="32" r="17" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-dasharray="4 3"/><circle cx="32" cy="32" r="9" fill="none" stroke="#fbbf24" stroke-width="2"/><circle cx="32" cy="32" r="3.5" fill="#fde047"/></svg>`,
+        `<svg viewBox="0 0 64 64" class="w-full h-full"><circle cx="32" cy="32" r="25" fill="#450a0a" stroke="#e7c667" stroke-width="2.2"/><path d="M35 12 L18 35 H30 L27 52 L46 28 H34 Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="1.6" stroke-linejoin="round"/></svg>`
+      ]
+    };
 
     // ==================== IDENTIDADE LOCAL PERSISTENTE ====================
     const LocalProfile = {
@@ -2431,11 +2781,36 @@
     }
 
     function blockVisualInfo(type) {
-      if (type === 'octopus') return { emoji: '🐙', label: 'Polvo', bg: 'from-emerald-800/90 to-teal-950/95 border-emerald-400/70 text-emerald-100' };
-      if (type === 'trap') return { emoji: '🪤', label: 'Armadilha', bg: 'from-purple-900/90 to-slate-950/95 border-purple-400/70 text-purple-100' };
-      if (type === 'food') return { emoji: '🍤', label: 'Comida', bg: 'from-amber-700/85 to-orange-950/95 border-amber-400/70 text-amber-100' };
-      if (type === 'shell') return { emoji: '🐚', label: 'Concha', bg: 'from-slate-700/85 to-slate-900/95 border-slate-400/60 text-slate-200' };
-      return { emoji: '❓', label: 'Oculto', bg: 'from-teal-950 to-slate-950 border-teal-500/40 text-teal-200' };
+      if (type === 'octopus') return {
+        emoji: '🐙',
+        svg: SVG_ART.pieces.octopus,
+        label: 'Polvo',
+        bg: 'from-emerald-900 via-teal-950 to-slate-950 border-emerald-300/80 text-emerald-100'
+      };
+      if (type === 'trap') return {
+        emoji: '🪤',
+        svg: SVG_ART.pieces.trap,
+        label: 'Armadilha',
+        bg: 'from-purple-950 via-indigo-950 to-slate-950 border-purple-300/80 text-purple-100'
+      };
+      if (type === 'food') return {
+        emoji: '🍤',
+        svg: SVG_ART.pieces.food,
+        label: 'Comida',
+        bg: 'from-amber-900 via-orange-950 to-stone-950 border-amber-300/85 text-amber-100'
+      };
+      if (type === 'shell') return {
+        emoji: '🐚',
+        svg: SVG_ART.pieces.shell,
+        label: 'Concha',
+        bg: 'from-slate-700 via-slate-800 to-slate-950 border-slate-300/70 text-slate-100'
+      };
+      return {
+        emoji: '❓',
+        svg: SVG_ART.pieces.back,
+        label: 'Oculto',
+        bg: 'from-teal-950 to-slate-950 border-amber-300/40 text-teal-100'
+      };
     }
 
     function renderBoard() {
@@ -2454,13 +2829,19 @@
         const isPicked = UI.selectedTargets.includes(b.zone);
         const agitateCls = shouldAgitate && viewState.lastAgitatedZones.includes(b.zone) ? 'anim-agitate' : '';
 
-        const zoneBadgeStyle = z.kind === 'exposed'
-          ? 'bg-cyan-400/20 text-cyan-200 border-cyan-400/40'
+        const zoneTextureCls = z.kind === 'exposed'
+          ? 'zone-exposed'
           : z.kind === 'kelp'
-            ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
-            : 'bg-slate-700/60 text-slate-200 border-slate-500/50';
+            ? 'zone-kelp'
+            : 'zone-rocky';
 
-        // Bloco estilo Mahjong com flip 3D
+        const zoneBadgeStyle = z.kind === 'exposed'
+          ? 'bg-cyan-950/90 text-cyan-200 border-cyan-300/60 shadow-sm'
+          : z.kind === 'kelp'
+            ? 'bg-emerald-950/90 text-emerald-200 border-emerald-300/50 shadow-sm'
+            : 'bg-slate-900/95 text-amber-200/90 border-amber-400/40 shadow-sm';
+
+        // Bloco estilo Mahjong com flip 3D e arte SVG em camadas
         const vis = blockVisualInfo(b.type);
         const showSecretPeek = role === 'octopus' && !b.revealed;
         const isFlipped = b.revealed;
@@ -2469,43 +2850,43 @@
           ? 'ring-2 ring-amber-300 border-amber-300'
           : isTarget
             ? (isRedHighlight ? 'target-highlight-red' : 'target-highlight')
-            : (hasShark ? 'border-rose-400/80' : 'border-teal-500/30');
+            : (hasShark ? 'border-rose-400/90' : 'border-amber-200/20');
 
         return `
           <button type="button" data-zone="${b.zone}"
-            class="board-zone relative w-full h-full rounded-2xl border-2 bg-slate-900/65 p-1 flex flex-col justify-between transition active:scale-[0.97] ${highlightCls} ${agitateCls}">
-            <!-- Topo da Zona: Visibilidade + Corrente -->
+            class="board-zone relative w-full h-full rounded-xl border p-1 flex flex-col justify-between transition active:scale-[0.97] ${zoneTextureCls} ${highlightCls} ${agitateCls}">
+            <!-- Topo da Zona: Placa Metálica de Visibilidade + Disco de Corrente -->
             <div class="w-full flex items-center justify-between gap-1 z-10 pointer-events-none">
-              <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-black leading-none ${zoneBadgeStyle}">
+              <span class="px-1.5 py-0.5 rounded-md border text-[9px] font-black leading-none tracking-tight ${zoneBadgeStyle}">
                 ${z.label} ${z.threshold}+
               </span>
-              ${currentDie ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-500 text-white text-[9px] font-black leading-none shadow">🌊${currentDie.value}</span>` : ''}
+              ${currentDie ? `<span class="px-1.5 py-0.5 rounded-full bg-gradient-to-b from-sky-400 to-blue-600 border border-sky-200 text-white text-[9px] font-black leading-none shadow-md">🌊${currentDie.value}</span>` : ''}
             </div>
 
-            <!-- Bloco Central 3D -->
+            <!-- Bloco Central 3D estilo Mahjong Colecionador -->
             <div class="tile-perspective flex-1 w-full my-0.5 pointer-events-none">
               <div class="tile-inner ${isFlipped ? 'is-flipped' : ''}">
                 <!-- Face Oculta (para cima quando não revelado) -->
-                <div class="tile-face tile-face-back border bg-gradient-to-br from-teal-950 via-slate-900 to-cyan-950 border-teal-400/35 flex flex-col items-center justify-center shadow-inner">
+                <div class="tile-face tile-face-back border border-amber-300/35 bg-gradient-to-br from-teal-950 via-slate-900 to-cyan-950 flex flex-col items-center justify-center p-1">
                   ${showSecretPeek
-                    ? `<span class="text-xl sm:text-2xl opacity-90">${vis.emoji}</span>
-                       <span class="text-[8px] font-bold uppercase tracking-wider text-teal-300/90 mt-0.5">${vis.label} (oculto)</span>`
-                    : `<span class="text-lg text-teal-400/70">🌿</span>
-                       <span class="text-[9px] font-extrabold uppercase tracking-wider text-teal-300/70">Oculto</span>`
+                    ? `<div class="w-9 h-9 sm:w-11 sm:h-11 opacity-95">${vis.svg}</div>
+                       <span class="mt-0.5 px-1.5 py-[1px] rounded bg-slate-950/85 border border-amber-300/40 text-[7px] sm:text-[8px] font-extrabold uppercase tracking-wider text-amber-200 leading-tight">${vis.label} • 🔒</span>`
+                    : `<div class="w-9 h-9 sm:w-11 sm:h-11 opacity-90">${SVG_ART.pieces.back}</div>
+                       <span class="mt-0.5 text-[8px] font-extrabold uppercase tracking-[0.14em] text-amber-200/75">Oculto</span>`
                   }
                 </div>
                 <!-- Face Revelada -->
-                <div class="tile-face tile-face-front border bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center shadow-md">
-                  <span class="text-xl sm:text-2xl">${vis.emoji}</span>
-                  <span class="text-[9px] font-black uppercase tracking-wider mt-0.5">${vis.label}</span>
+                <div class="tile-face tile-face-front border border-amber-200/55 bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center p-1">
+                  <div class="w-9 h-9 sm:w-11 sm:h-11">${vis.svg}</div>
+                  <span class="mt-0.5 px-1.5 py-[1px] rounded bg-slate-950/75 text-[8px] font-black uppercase tracking-wider leading-tight">${vis.label}</span>
                 </div>
               </div>
             </div>
 
-            <!-- Marcador do Tubarão -->
+            <!-- Miniatura Física do Tubarão -->
             ${hasShark ? `
-              <div class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-full bg-rose-600 border-2 border-white shadow-lg flex items-center justify-center text-base z-20 pointer-events-none">
-                🦈
+              <div class="absolute -bottom-1.5 -right-1.5 w-9 h-9 z-20 pointer-events-none">
+                ${SVG_ART.pieces.sharkToken}
               </div>
             ` : ''}
           </button>
@@ -2575,23 +2956,28 @@
 
         const cardsHtml = octo.hand.map(c => {
           const def = OCTOPUS_CARDS[c.cardId];
+          const art = SVG_ART.octoCards[c.cardId] || '';
           const selected = UI.selectedCardUid === c.uid;
           const borderCls = selected
-            ? 'border-cyan-300 bg-teal-900/90 ring-2 ring-cyan-400/60 -translate-y-1'
+            ? 'border-cyan-200 bg-gradient-to-b from-teal-800 to-slate-950 ring-2 ring-cyan-300/80 -translate-y-1'
             : c.cardId === 'eat'
-              ? 'border-amber-400/70 bg-amber-950/60'
-              : 'border-teal-500/35 bg-slate-900/90';
+              ? 'border-amber-300/80 bg-gradient-to-b from-amber-900/90 to-stone-950'
+              : def.kind === 'skill'
+                ? 'border-emerald-300/60 bg-gradient-to-b from-teal-950 to-slate-950'
+                : 'border-amber-200/35 bg-gradient-to-b from-slate-800 to-slate-950';
 
           return `
             <button type="button" data-card-uid="${c.uid}"
-              class="octo-card shrink-0 w-[86px] h-[74px] rounded-xl border p-1.5 flex flex-col justify-between text-left transition active:scale-95 ${borderCls}">
-              <div class="flex items-center justify-between w-full">
-                <span class="text-base leading-none">${def.icon}</span>
-                <span class="text-[9px] font-black uppercase text-teal-300/80">${def.kind === 'eat' ? 'WIN' : ''}</span>
+              class="octo-card collector-card shrink-0 w-[88px] h-[78px] rounded-xl border p-1 flex flex-col justify-between text-left transition active:scale-95 ${borderCls}">
+              <div class="flex items-center justify-between w-full gap-1">
+                <div class="w-7 h-7 rounded-lg bg-slate-950/85 border border-amber-200/30 p-0.5 shrink-0">${art}</div>
+                <span class="text-[8px] font-black uppercase tracking-wider px-1 py-0.5 rounded ${def.kind === 'eat' ? 'bg-amber-400 text-slate-950' : def.kind === 'skill' ? 'bg-emerald-400/20 text-emerald-200 border border-emerald-400/40' : 'text-amber-200/70'}">
+                  ${def.kind === 'eat' ? 'WIN' : def.kind === 'skill' ? 'SKILL' : 'BASE'}
+                </span>
               </div>
-              <div>
-                <p class="text-[11px] font-black text-white leading-tight truncate">${def.name}</p>
-                <p class="text-[9px] text-slate-300/80 leading-tight line-clamp-2">${def.desc}</p>
+              <div class="min-w-0">
+                <p class="font-display text-[10px] font-extrabold text-amber-50 leading-tight truncate">${def.name}</p>
+                <p class="text-[8.5px] text-slate-300/90 leading-tight line-clamp-2">${def.desc}</p>
               </div>
             </button>
           `;
@@ -2943,13 +3329,16 @@
 
         const eatDisabled = !canBuy || m.eatCount <= 0 || g.octopus.learnedEatThisTurn;
         const eatHtml = `
-          <div class="p-3 rounded-xl bg-amber-950/50 border border-amber-400/50 flex items-center justify-between gap-2">
-            <div>
-              <p class="text-xs font-black text-amber-200">🍤 Comer (${m.eatCount} restantes)</p>
-              <p class="text-[11px] text-slate-300">Adiciona Comer ao descarte e cria 1 Comida oculta na mesa (máx 1/turno).</p>
+          <div class="collector-card p-2.5 rounded-xl bg-gradient-to-r from-amber-950/90 to-stone-950 border border-amber-400/65 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-slate-950/90 border border-amber-300/50 p-1 shrink-0">${SVG_ART.octoCards.eat}</div>
+              <div class="min-w-0">
+                <p class="font-display text-xs font-black text-amber-200">Comer (${m.eatCount} restantes)</p>
+                <p class="text-[11px] text-slate-300 leading-snug">Adiciona Comer ao descarte e cria 1 Comida oculta na mesa (máx 1/turno).</p>
+              </div>
             </div>
             <button type="button" data-buy-octo="eat" ${eatDisabled ? 'disabled' : ''}
-              class="touch-btn px-3 rounded-xl bg-amber-400 text-slate-950 font-black text-xs disabled:opacity-35 active:scale-95">
+              class="touch-btn shrink-0 px-3 rounded-xl bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 font-black text-xs disabled:opacity-35 active:scale-95 shadow">
               ${g.octopus.learnedEatThisTurn ? 'Limite' : 'Pegar'}
             </button>
           </div>
@@ -2957,14 +3346,18 @@
 
         const skillsHtml = m.skills.map(id => {
           const def = OCTOPUS_CARDS[id];
+          const art = SVG_ART.octoCards[id] || '';
           return `
-            <div class="p-2.5 rounded-xl bg-slate-950/80 border border-teal-500/30 flex items-center justify-between gap-2">
-              <div>
-                <p class="text-xs font-black text-white">${def.icon} ${def.name}</p>
-                <p class="text-[11px] text-slate-300">${def.desc}</p>
+            <div class="collector-card p-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-teal-950/60 border border-amber-200/30 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-950/90 border border-teal-400/40 p-1 shrink-0">${art}</div>
+                <div class="min-w-0">
+                  <p class="font-display text-xs font-black text-amber-50">${def.name}</p>
+                  <p class="text-[11px] text-slate-300 leading-snug">${def.desc}</p>
+                </div>
               </div>
               <button type="button" data-buy-octo="${id}" ${!canBuy ? 'disabled' : ''}
-                class="touch-btn px-3 rounded-xl bg-teal-400 text-slate-950 font-black text-xs disabled:opacity-35 active:scale-95">
+                class="touch-btn shrink-0 px-3 rounded-xl bg-gradient-to-b from-teal-300 to-teal-500 text-slate-950 font-black text-xs disabled:opacity-35 active:scale-95 shadow">
                 Pegar
               </button>
             </div>
@@ -2991,14 +3384,18 @@
 
         body.innerHTML = s.market.map(c => {
           const affordable = canBuy && s.energy >= c.cost;
+          const art = SVG_ART.sharkCards[c.id] || '';
           return `
-            <div class="p-3 rounded-xl bg-slate-950/85 border border-cyan-500/35 flex items-center justify-between gap-2">
-              <div>
-                <p class="text-xs font-black text-white">${c.icon} ${c.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/25 text-amber-300">⚡${c.cost}</span></p>
-                <p class="text-[11px] text-slate-300 mt-0.5">${c.desc}</p>
+            <div class="collector-card p-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-cyan-950/60 border border-amber-200/30 flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-slate-950/90 border border-cyan-400/40 p-1 shrink-0">${art}</div>
+                <div class="min-w-0">
+                  <p class="font-display text-xs font-black text-amber-50">${c.name} <span class="ml-1 px-1.5 py-0.5 rounded bg-amber-500/25 border border-amber-400/50 text-amber-300 font-sans text-[10px]">⚡${c.cost}</span></p>
+                  <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">${c.desc}</p>
+                </div>
               </div>
               <button type="button" data-buy-shark="${c.id}" ${!affordable ? 'disabled' : ''}
-                class="touch-btn px-3 rounded-xl bg-cyan-400 text-slate-950 font-black text-xs disabled:opacity-35 active:scale-95">
+                class="touch-btn shrink-0 px-3 rounded-xl bg-gradient-to-b from-cyan-300 to-cyan-500 text-slate-950 font-black text-xs disabled:opacity-35 active:scale-95 shadow">
                 Comprar
               </button>
             </div>
@@ -3027,13 +3424,17 @@
       const body = $('growth-body');
       const tilesHtml = s.growthTiles.map((t, idx) => {
         const def = GROWTH_DEFS[idx];
+        const art = SVG_ART.growth[idx] || '';
         return `
-          <div class="p-2.5 rounded-xl border ${t.unlocked ? 'bg-cyan-950/50 border-cyan-400/60' : 'bg-slate-950/80 border-slate-800'} flex items-center justify-between gap-2">
-            <div>
-              <p class="font-black text-white">${def.icon} ${def.name}</p>
-              <p class="text-slate-300 text-[11px]">${def.desc}</p>
+          <div class="collector-card p-2.5 rounded-xl border ${t.unlocked ? 'bg-gradient-to-r from-cyan-950/80 to-slate-900 border-amber-300/70' : 'bg-slate-950/85 border-slate-800'} flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-10 h-10 shrink-0 ${t.unlocked ? '' : 'opacity-65 grayscale-[35%]'}">${art}</div>
+              <div class="min-w-0">
+                <p class="font-display font-black text-amber-50">${def.name}</p>
+                <p class="text-slate-300 text-[11px] leading-snug">${def.desc}</p>
+              </div>
             </div>
-            <span class="px-2 py-1 rounded-lg text-[11px] font-black ${t.unlocked ? 'bg-cyan-400 text-slate-950' : 'bg-slate-800 text-cyan-300'}">
+            <span class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-black ${t.unlocked ? 'bg-amber-300 text-slate-950 shadow' : 'bg-slate-800 text-cyan-300 border border-slate-700'}">
               ${t.unlocked ? 'ATIVO' : `${t.dice.length}/2`}
             </span>
           </div>
@@ -3042,9 +3443,9 @@
 
       const hungerSlots = Array.from({ length: 7 }, (_, i) => {
         const d = s.hungerTrack[i];
-        if (!d) return `<div class="w-8 h-8 rounded-lg border border-dashed border-rose-500/40 bg-slate-950/60 flex items-center justify-center text-[10px] text-rose-400/60">${i + 1}</div>`;
+        if (!d) return `<div class="w-9 h-9 rounded-xl border border-dashed border-rose-500/40 bg-slate-950/75 shadow-inner flex items-center justify-center text-[10px] font-bold text-rose-400/60">${i + 1}</div>`;
         const b = dieColorBadge(d.color);
-        return `<div class="w-8 h-8 rounded-lg border ${b.bg} ${b.border} flex items-center justify-center text-xs font-black">🎲</div>`;
+        return `<div class="w-9 h-9 rounded-xl border ${b.bg} ${b.border} ${b.text} flex items-center justify-center text-xs font-black">•</div>`;
       }).join('');
 
       body.innerHTML = `
@@ -3082,15 +3483,16 @@
 
         cardsEl.innerHTML = cf.availableCards.map(id => {
           const def = CONFRONTATION_CARDS[id];
+          const art = SVG_ART.confrontation[id] || '';
           const picked = myChoice === id;
           const disabled = role === 'spectator' || !!myChoice;
           return `
             <button type="button" data-cf-card="${id}" ${disabled ? 'disabled' : ''}
-              class="cf-pick touch-btn p-2.5 rounded-xl border-2 flex flex-col items-center gap-1 transition active:scale-95 ${
-                picked ? 'bg-amber-500/30 border-amber-300 ring-2 ring-amber-300' : 'bg-slate-900/90 border-slate-700 hover:border-rose-400'
+              class="cf-pick collector-card touch-btn p-2 rounded-xl border-2 flex flex-col items-center gap-1.5 transition active:scale-95 ${
+                picked ? 'bg-gradient-to-b from-amber-800/70 to-slate-950 border-amber-300 ring-2 ring-amber-300' : 'bg-gradient-to-b from-slate-800 to-slate-950 border-amber-200/40 hover:border-rose-400'
               }">
-              <span class="text-2xl">${def.icon}</span>
-              <span class="text-[11px] font-black text-white leading-tight">${def.name}</span>
+              <div class="w-12 h-12">${art}</div>
+              <span class="font-display text-[10px] font-black text-amber-50 leading-tight">${def.name}</span>
             </button>
           `;
         }).join('');
@@ -3111,15 +3513,15 @@
         const sCard = CONFRONTATION_CARDS[cf.sharkChoice];
         cardsEl.innerHTML = `
           <div class="col-span-3 grid grid-cols-2 gap-3">
-            <div class="p-3 rounded-xl bg-emerald-950/70 border border-emerald-400/60">
-              <p class="text-[10px] font-bold text-emerald-300">🐙 Polvo jogou</p>
-              <p class="text-2xl my-1">${oCard.icon}</p>
-              <p class="text-xs font-black text-white">${oCard.name}</p>
+            <div class="collector-card p-3 rounded-xl bg-gradient-to-b from-emerald-950 to-slate-950 border border-emerald-400/70 flex flex-col items-center">
+              <p class="text-[10px] font-bold text-emerald-300 mb-1">🐙 Polvo jogou</p>
+              <div class="w-14 h-14 my-1">${SVG_ART.confrontation[cf.octopusChoice] || ''}</div>
+              <p class="font-display text-xs font-black text-amber-50">${oCard.name}</p>
             </div>
-            <div class="p-3 rounded-xl bg-rose-950/70 border border-rose-400/60">
-              <p class="text-[10px] font-bold text-rose-300">🦈 Tubarão jogou</p>
-              <p class="text-2xl my-1">${sCard.icon}</p>
-              <p class="text-xs font-black text-white">${sCard.name}</p>
+            <div class="collector-card p-3 rounded-xl bg-gradient-to-b from-rose-950 to-slate-950 border border-rose-400/70 flex flex-col items-center">
+              <p class="text-[10px] font-bold text-rose-300 mb-1">🦈 Tubarão jogou</p>
+              <div class="w-14 h-14 my-1">${SVG_ART.confrontation[cf.sharkChoice] || ''}</div>
+              <p class="font-display text-xs font-black text-amber-50">${sCard.name}</p>
             </div>
           </div>
         `;
@@ -3136,7 +3538,7 @@
       const winPlayer = viewState.players.find(p => p.role === viewState.winner);
       const isOctoWin = viewState.winner === 'octopus';
 
-      $('go-winner-icon').textContent = isOctoWin ? '🐙' : '🦈';
+      $('go-winner-icon').innerHTML = `<div class="w-16 h-16 mx-auto">${isOctoWin ? SVG_ART.pieces.octopus : SVG_ART.pieces.sharkToken}</div>`;
       $('go-winner-title').textContent = winPlayer
         ? `Vitória de ${winPlayer.nickname}!`
         : (isOctoWin ? 'Vitória do Polvo!' : 'Vitória do Tubarão!');
@@ -3145,9 +3547,9 @@
       $('go-final-board').innerHTML = g.blocks.map(b => {
         const vis = blockVisualInfo(b.type);
         return `
-          <div class="rounded-xl border bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center">
-            <span class="text-xl">${vis.emoji}</span>
-            <span class="text-[8px] font-black uppercase">${vis.label}</span>
+          <div class="rounded-xl border border-amber-200/45 shadow-md bg-gradient-to-br ${vis.bg} flex flex-col items-center justify-center p-1">
+            <div class="w-9 h-9">${vis.svg}</div>
+            <span class="text-[8px] font-black uppercase tracking-wider mt-0.5">${vis.label}</span>
           </div>
         `;
       }).join('');
